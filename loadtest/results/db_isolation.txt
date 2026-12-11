@@ -1,0 +1,20 @@
+$ docker compose ps
+SERVICE   STATUS                    PORTS
+db        Up 10 seconds (healthy)   5432/tcp
+lb        Up 2 seconds              0.0.0.0:8080->80/tcp, [::]:8080->80/tcp
+web       Up 5 seconds (healthy)    8000/tcp
+
+$ docker network inspect lab1_backend (Internal)
+Internal=true
+
+$ docker port lab1-db-1
+(порожньо: жодного порту не опубліковано)
+
+$ docker inspect lab1-db-1 — PortBindings
+{}
+
+$ підключення з хоста до IP контейнера бази 192.168.176.2:5432
+помилка: TimeoutError
+
+$ підключення з контейнера web до db:5432
+підключення встановлено: 1

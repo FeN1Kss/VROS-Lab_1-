@@ -1,0 +1,46 @@
+1. POST /telemed-sessions — створення
+   запит:    {"patient_code": "P-000123", "doctor": "Іваненко О.П.", "channel": "video", "started_at": "2026-03-01T09:30:00+02:00", "duration_min": 30, "status": "scheduled"}
+   відповідь: 201 {"id":1,"patient_code":"P-000123","doctor":"Іваненко О.П.","channel":"video","started_at":"2026-03-01T07:30:00Z","duration_min":30,"status":"scheduled"}
+2. GET /telemed-sessions?channel=video — перелік із фільтром за каналом
+   відповідь: 200 {"items":[{"id":1,"patient_code":"P-000123","doctor":"Іваненко О.П.","channel":"video","started_at":"2026-03-01T07:30:00Z","duration_min":30,"status":"scheduled"}],"total":1,"limit":20,"offset":0}
+3. GET /telemed-sessions/1 — отримання за ідентифікатором
+   відповідь: 200 {"id":1,"patient_code":"P-000123","doctor":"Іваненко О.П.","channel":"video","started_at":"2026-03-01T07:30:00Z","duration_min":30,"status":"scheduled"}
+4. PUT /telemed-sessions/1 — повна заміна
+   запит:    {"patient_code": "P-000123", "doctor": "Петренко І.С.", "channel": "audio", "started_at": "2026-03-01T09:30:00+02:00", "duration_min": 45, "status": "completed"}
+   відповідь: 200 {"id":1,"patient_code":"P-000123","doctor":"Петренко І.С.","channel":"audio","started_at":"2026-03-01T07:30:00Z","duration_min":45,"status":"completed"}
+5. GET /telemed-sessions/1 — читання після заміни
+   відповідь: 200 {"id":1,"patient_code":"P-000123","doctor":"Петренко І.С.","channel":"audio","started_at":"2026-03-01T07:30:00Z","duration_min":45,"status":"completed"}
+6. DELETE /telemed-sessions/1 — видалення
+   відповідь: 204
+7. GET /telemed-sessions/1 — читання після видалення
+   відповідь: 404 {"error":"not_found","message":"запис 1 не знайдено"}
+8. DELETE /telemed-sessions/1 — повторне видалення
+   відповідь: 404 {"error":"not_found","message":"запис 1 не знайдено"}
+9. POST /telemed-sessions — тривалість 120 хв
+   запит:    {"patient_code": "P-000123", "doctor": "Іваненко О.П.", "channel": "video", "started_at": "2026-03-01T09:30:00+02:00", "duration_min": 120, "status": "scheduled"}
+   відповідь: 400 {"error":"validation_error","details":[{"field":"duration_min","message":"має бути від 1 до 90 хвилин, отримано 120"}]}
+10. POST /telemed-sessions — тривалість 0 хв
+   запит:    {"patient_code": "P-000123", "doctor": "Іваненко О.П.", "channel": "video", "started_at": "2026-03-01T09:30:00+02:00", "duration_min": 0, "status": "scheduled"}
+   відповідь: 400 {"error":"validation_error","details":[{"field":"duration_min","message":"має бути від 1 до 90 хвилин, отримано 0"}]}
+11. POST /telemed-sessions — відсутні поля
+   запит:    {"patient_code": "P-1"}
+   відповідь: 400 {"error":"validation_error","details":[{"field":"doctor","message":"обов'язкове поле відсутнє"},{"field":"channel","message":"обов'язкове поле відсутнє"},{"field":"status","message":"обов'язкове поле відсутнє"},{"field":"started_at","message":"обов'язкове поле відсутнє"},{"field":"duration_min","message":"обов'язкове поле відсутнє"}]}
+12. POST /telemed-sessions — клієнт передав id
+   запит:    {"patient_code": "P-000123", "doctor": "Іваненко О.П.", "channel": "video", "started_at": "2026-03-01T09:30:00+02:00", "duration_min": 30, "status": "scheduled", "id": 5}
+   відповідь: 400 {"error":"validation_error","details":[{"field":"id","message":"ідентифікатор генерує сервіс, клієнт його не передає"}]}
+13. PUT /telemed-sessions/999999 — PUT неіснуючого запису
+   запит:    {"patient_code": "P-000123", "doctor": "Іваненко О.П.", "channel": "video", "started_at": "2026-03-01T09:30:00+02:00", "duration_min": 30, "status": "scheduled"}
+   відповідь: 404 {"error":"not_found","message":"запис 999999 не знайдено"}
+14. GET /telemed-sessions?limit=101 — limit за межами
+   відповідь: 400 {"error":"validation_error","details":[{"field":"limit","message":"має бути від 1 до 100, отримано 101"}]}
+15. POST /telemed-sessions — створення запису перед перезапуском
+   запит:    {"patient_code": "P-000123", "doctor": "Іваненко О.П.", "channel": "video", "started_at": "2026-03-01T09:30:00+02:00", "duration_min": 30, "status": "scheduled"}
+   відповідь: 201 {"id":2,"patient_code":"P-000123","doctor":"Іваненко О.П.","channel":"video","started_at":"2026-03-01T07:30:00Z","duration_min":30,"status":"scheduled"}
+16. docker compose down (томи зберігаються)
+17. GET /telemed-sessions/2 — запис після down і повторного up
+   відповідь: 200 {"id":2,"patient_code":"P-000123","doctor":"Іваненко О.П.","channel":"video","started_at":"2026-03-01T07:30:00Z","duration_min":30,"status":"scheduled"}
+18. docker compose down -v (томи видаляються)
+19. GET /telemed-sessions — перелік після down -v
+   відповідь: 200 {"items":[],"total":0,"limit":20,"offset":0}
+20. GET /healthz — стан /healthz після чистого старту
+   відповідь: 200 {"status":"ok"}
